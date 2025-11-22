@@ -1,0 +1,2771 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOUSE STAFF - Магазин мебели</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #f8f9fa;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    
+    header {
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ca5252;
+    }
+
+    .nav {
+      display: flex;
+      list-style: none;
+      gap: 30px;
+    }
+
+    .nav li {
+      cursor: pointer;
+      transition: color 0.3s ease;
+      padding: 10px 15px;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+    }
+
+    .nav li:hover {
+      color: #ca5252;
+      background: #f8f9fa;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+    }
+
+    .cart-icon-wrapper {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .shop-cart-button {
+      font-size: 20px;
+      color: #333;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #ca5252;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .shop-cart {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+      padding: 20px;
+      min-width: 300px;
+      z-index: 1000;
+      margin-top: 10px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .cart-item-title {
+      font-weight: 500;
+    }
+
+    .cart-item-price {
+      color: #ca5252;
+      font-weight: bold;
+    }
+
+    .remove-item {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .remove-item:hover {
+      color: #ca5252;
+    }
+
+    .cart-total {
+      margin: 15px 0;
+      padding-top: 15px;
+      border-top: 2px solid #eee;
+      text-align: center;
+    }
+
+    .clear-cart, .close-cart {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .clear-cart {
+      background: #ff6b6b;
+      color: white;
+    }
+
+    .close-cart {
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    .presentation {
+      height: 400px;
+      background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80');
+      background-size: cover;
+      background-position: center;
+      margin: 20px 0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-align: center;
+    }
+
+    .presentation-content {
+      max-width: 600px;
+    }
+
+    .presentation h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .presentation p {
+      font-size: 20px;
+      margin-bottom: 30px;
+    }
+
+    .presentation-btn {
+      background: #ca5252;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 30px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .presentation-btn:hover {
+      background: #a84343;
+      transform: translateY(-2px);
+    }
+
+ 
+    .categories {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .category-btn {
+      padding: 10px 20px;
+      border: 2px solid #ddd;
+      background: white;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .category-btn.active {
+      background: #ca5252;
+      color: white;
+      border-color: #ca5252;
+    }
+
+    
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 30px;
+      margin: 30px 0;
+    }
+
+    .product-item {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      position: relative;
+    }
+
+    .product-item:hover {
+      transform: translateY(-5px);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      overflow: hidden;
+    }
+
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-item h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .product-item p {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .product-price {
+      color: #ca5252;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .no-products {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      grid-column: 1 / -1;
+    }
+
+    
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      max-width: 800px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #666;
+      z-index: 1;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+      background: #f5f5f5;
+    }
+
+    .modal-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      padding: 30px;
+    }
+
+    .modal-image img {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .modal-info h2 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .modal-category {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+
+    .modal-description {
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .modal-features {
+      margin-bottom: 20px;
+    }
+
+    .modal-features h3 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .modal-features ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .modal-features li {
+      padding: 5px 0;
+      color: #666;
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .modal-features li:before {
+      content: "✓";
+      color: #ca5252;
+      position: absolute;
+      left: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-price .price {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ca5252;
+    }
+
+    .modal-add-to-cart {
+      background: #ca5252;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.3s ease;
+    }
+
+    .modal-add-to-cart:hover {
+      background: #a84343;
+    }
+
+    
+    .search-container {
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .search-input {
+      width: 60%;
+      max-width: 500px;
+      padding: 12px 20px;
+      border: 2px solid #ddd;
+      border-radius: 25px;
+      font-size: 16px;
+      font-family: 'Montserrat', sans-serif;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+      border-color: #ca5252;
+      box-shadow: 0 0 10px rgba(202, 82, 82, 0.2);
+    }
+
+    .search-input::placeholder {
+      color: #999;
+    }
+
+    .search-results-info {
+      text-align: center;
+      margin: 10px 0;
+      color: #666;
+      font-size: 14px;
+    }
+
+    
+    .cabinet-modal {
+      background: white;
+      border-radius: 16px;
+      max-width: 900px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+    }
+
+    .cabinet-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 40px 30px;
+      border-radius: 16px 16px 0 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cabinet-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1;
+    }
+
+    .cabinet-body {
+      padding: 30px;
+      background: #f8f9fa;
+    }
+
+    .user-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 32px;
+      font-weight: bold;
+      border: 4px solid white;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .user-name {
+      font-size: 24px;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 5px;
+    }
+
+    .user-email {
+      color: rgba(255,255,255,0.8);
+      font-size: 16px;
+    }
+
+    .cabinet-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin: 25px 0;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      border-left: 4px solid #667eea;
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    .cabinet-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .cabinet-btn {
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .cabinet-btn.primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .cabinet-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .cabinet-btn.secondary {
+      background: white;
+      color: #333;
+      border: 1px solid #e0e0e0;
+    }
+
+    .cabinet-btn.secondary:hover {
+      background: #f5f5f5;
+      transform: translateY(-2px);
+    }
+
+    
+    .cabinet-section {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      margin-top: 20px;
+    }
+
+    .cabinet-section h3 {
+      margin-bottom: 20px;
+      color: #333;
+      border-bottom: 2px solid #f0f0f0;
+      padding-bottom: 10px;
+      font-size: 20px;
+    }
+
+    .cabinet-back-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .cabinet-back-btn:hover {
+      transform: translateX(-3px);
+    }
+
+    .cabinet-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid #f0f0f0;
+      transition: background 0.3s ease;
+    }
+
+    .cabinet-item:hover {
+      background: #f9f9f9;
+    }
+
+    .cabinet-item:last-child {
+      border-bottom: none;
+    }
+
+    .cabinet-item-info {
+      flex: 1;
+    }
+
+    .cabinet-item-title {
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .cabinet-item-price {
+      color: #ca5252;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .cabinet-item-date {
+      color: #888;
+      font-size: 12px;
+    }
+
+    .empty-section {
+      text-align: center;
+      color: #666;
+      padding: 40px 20px;
+    }
+
+    .empty-section i {
+      font-size: 60px;
+      margin-bottom: 15px;
+      color: #e0e0e0;
+    }
+
+    
+    .remove-favorite {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .remove-favorite:hover {
+      background: #ff5252;
+      transform: scale(1.05);
+    }
+
+    
+    .favorite-btn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      z-index: 2;
+    }
+
+    .favorite-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .favorite-btn.active {
+      background: #ca5252;
+    }
+
+    .favorite-btn.active i {
+      color: white;
+    }
+
+    .favorite-btn i {
+      color: #666;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .add-to-cart-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #ca5252;
+      color: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      z-index: 2;
+    }
+
+    .add-to-cart-btn:hover {
+      background: #a84343;
+      transform: scale(1.1);
+    }
+
+    .modal-content input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+      font-family: 'Montserrat', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    .modal-content input:focus {
+      border-color: #ca5252;
+      box-shadow: 0 0 5px rgba(202, 82, 82, 0.3);
+      outline: none;
+    }
+
+    .modal-content form {
+      margin-top: 20px;
+    }
+
+    .error-message {
+      background: #ffe6e6;
+      color: #d63031;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .link-button {
+      background: none;
+      border: none;
+      color: #ca5252;
+      cursor: pointer;
+      text-decoration: underline;
+      font-family: 'Montserrat', sans-serif;
+      transition: color 0.3s ease;
+    }
+
+    .link-button:hover {
+      color: #a84343;
+    }
+
+    .link-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .modal-add-to-cart:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+    }
+
+    .user-welcome {
+      text-align: center;
+      margin: 10px 0;
+      color: #666;
+      font-size: 14px;
+    }
+
+    
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+      border-top: 1px solid #eee;
+      margin-top: 40px;
+    }
+
+    
+    header .wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .nav {
+      display: flex;
+      list-style: none;
+      gap: 30px;
+    }
+
+    .nav li {
+      cursor: pointer;
+      transition: color 0.3s ease;
+      padding: 10px 15px;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+    }
+
+    .nav li:hover {
+      color: #ca5252;
+      background: #f8f9fa;
+    }
+
+    
+    .about-modal, .contacts-modal {
+      background: white;
+      border-radius: 12px;
+      max-width: 700px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .about-header, .contacts-header {
+      background: linear-gradient(135deg, #ca5252, #e67e22);
+      color: white;
+      padding: 30px;
+      border-radius: 12px 12px 0 0;
+      text-align: center;
+    }
+
+    .about-body, .contacts-body {
+      padding: 30px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .feature-card {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+      border-left: 4px solid #ca5252;
+    }
+
+    .feature-icon {
+      font-size: 24px;
+      color: #ca5252;
+      margin-bottom: 10px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin: 30px 0;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 15px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ca5252;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .contact-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .contact-card {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .contact-icon {
+      font-size: 24px;
+      color: #ca5252;
+      margin-bottom: 10px;
+    }
+
+    
+    .auth-modal {
+      background: white;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+    }
+
+    .auth-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 16px 16px 0 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1;
+    }
+
+    .auth-body {
+      padding: 30px;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: 'Montserrat', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    .auth-input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+      outline: none;
+    }
+
+    .auth-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: 'Montserrat', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .auth-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .auth-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .auth-switch {
+      text-align: center;
+      margin-top: 20px;
+      color: #666;
+    }
+
+    .auth-switch-btn {
+      background: none;
+      border: none;
+      color: #667eea;
+      cursor: pointer;
+      text-decoration: underline;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 16px;
+      transition: color 0.3s ease;
+    }
+
+    .auth-switch-btn:hover {
+      color: #764ba2;
+    }
+
+    .test-account {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    
+    class DatabaseManager {
+      constructor() {
+        this.db = null;
+        this.SQL = null;
+        this.initPromise = this.initDatabase();
+      }
+
+      async initDatabase() {
+        try {
+          console.log('Инициализация SQLite базы данных...');
+          
+          this.SQL = await initSqlJs({
+            locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}`
+          });
+
+          this.db = new this.SQL.Database();
+          this.initTables();
+          
+          console.log('✅ SQLite база данных успешно инициализирована');
+          return this.db;
+        } catch (error) {
+          console.error('❌ Ошибка инициализации базы данных:', error);
+          throw error;
+        }
+      }
+
+      initTables() {
+       
+        this.db.run(`
+          CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+          )
+        `);
+
+        
+        this.db.run(`
+          CREATE TABLE IF NOT EXISTS cart_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            price REAL NOT NULL,
+            img TEXT,
+            quantity INTEGER DEFAULT 1,
+            added_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id)
+          )
+        `);
+
+        
+        this.db.run(`
+          CREATE TABLE IF NOT EXISTS favorites (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            price REAL NOT NULL,
+            img TEXT,
+            added_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id),
+            UNIQUE(user_id, product_id)
+          )
+        `);
+
+        
+        try {
+          this.db.run(`
+            INSERT OR IGNORE INTO users (username, email, password_hash) 
+            VALUES ('test', 'test@example.com', 'test123')
+          `);
+          console.log('✅ Тестовый пользователь создан');
+        } catch (e) {
+          console.log('ℹ️ Тестовый пользователь уже существует');
+        }
+      }
+
+      
+      async registerUser(username, email, password) {
+        await this.initPromise;
+        
+        try {
+          const checkUser = this.db.exec(
+            `SELECT id FROM users WHERE username = ? OR email = ?`,
+            [username, email]
+          );
+          
+          if (checkUser.length > 0 && checkUser[0].values.length > 0) {
+            return { success: false, error: 'Пользователь с таким именем или email уже существует' };
+          }
+          
+          this.db.run(
+            `INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)`,
+            [username, email, password]
+          );
+          
+          return { 
+            success: true, 
+            userId: this.db.lastInsertRowid,
+            message: 'Пользователь успешно зарегистрирован'
+          };
+        } catch (error) {
+          return { success: false, error: error.message };
+        }
+      }
+
+      async loginUser(username, password) {
+        await this.initPromise;
+        
+        try {
+          const result = this.db.exec(
+            `SELECT id, username, email FROM users WHERE username = ? AND password_hash = ?`,
+            [username, password]
+          );
+          
+          if (result.length > 0 && result[0].values.length > 0) {
+            const user = result[0].values[0];
+            return {
+              success: true,
+              user: {
+                id: user[0],
+                username: user[1],
+                email: user[2]
+              }
+            };
+          }
+          
+          return { success: false, error: 'Неверное имя пользователя или пароль' };
+        } catch (error) {
+          return { success: false, error: error.message };
+        }
+      }
+
+      
+      async getCartItems(userId) {
+        await this.initPromise;
+        
+        try {
+          const result = this.db.exec(
+            `SELECT * FROM cart_items WHERE user_id = ? ORDER BY added_at DESC`,
+            [userId]
+          );
+          
+          if (result.length === 0) return [];
+          
+          return result[0].values.map(row => ({
+            id: row[0],
+            user_id: row[1],
+            product_id: row[2],
+            title: row[3],
+            price: row[4],
+            img: row[5],
+            quantity: row[6]
+          }));
+        } catch (error) {
+          console.error('Error getting cart items:', error);
+          return [];
+        }
+      }
+
+      async addToCart(userId, product) {
+        await this.initPromise;
+        
+        try {
+          const existing = this.db.exec(
+            `SELECT id, quantity FROM cart_items WHERE user_id = ? AND product_id = ?`,
+            [userId, product.id]
+          );
+          
+          if (existing.length > 0 && existing[0].values.length > 0) {
+            const [itemId, quantity] = existing[0].values[0];
+            this.db.run(
+              `UPDATE cart_items SET quantity = ? WHERE id = ?`,
+              [quantity + 1, itemId]
+            );
+            return { success: true, message: 'Количество товара увеличено' };
+          } else {
+            this.db.run(
+              `INSERT INTO cart_items (user_id, product_id, title, price, img) VALUES (?, ?, ?, ?, ?)`,
+              [userId, product.id, product.title, product.price, product.img]
+            );
+            return { success: true, message: 'Товар добавлен в корзину' };
+          }
+        } catch (error) {
+          return { success: false, error: error.message };
+        }
+      }
+
+      async removeFromCart(userId, itemId) {
+        await this.initPromise;
+        
+        try {
+          this.db.run(
+            `DELETE FROM cart_items WHERE id = ? AND user_id = ?`,
+            [itemId, userId]
+          );
+          return { success: true, message: 'Товар удален из корзины' };
+        } catch (error) {
+          return { success: false, error: error.message };
+        }
+      }
+
+      async clearCart(userId) {
+        await this.initPromise;
+        
+        try {
+          this.db.run(`DELETE FROM cart_items WHERE user_id = ?`, [userId]);
+          return { success: true, message: 'Корзина очищена' };
+        } catch (error) {
+          return { success: false, error: error.message };
+        }
+      }
+
+      
+      async getFavorites(userId) {
+        await this.initPromise;
+        
+        try {
+          const result = this.db.exec(
+            `SELECT * FROM favorites WHERE user_id = ? ORDER BY added_at DESC`,
+            [userId]
+          );
+          
+          if (result.length === 0) return [];
+          
+          return result[0].values.map(row => ({
+            id: row[0],
+            user_id: row[1],
+            product_id: row[2],
+            title: row[3],
+            price: row[4],
+            img: row[5]
+          }));
+        } catch (error) {
+          console.error('Error getting favorites:', error);
+          return [];
+        }
+      }
+
+      async addToFavorites(userId, product) {
+        await this.initPromise;
+        
+        try {
+          const existing = this.db.exec(
+            `SELECT id FROM favorites WHERE user_id = ? AND product_id = ?`,
+            [userId, product.id]
+          );
+          
+          if (existing.length > 0 && existing[0].values.length > 0) {
+            return { success: false, error: 'Товар уже в избранном' };
+          }
+          
+          this.db.run(
+            `INSERT INTO favorites (user_id, product_id, title, price, img) VALUES (?, ?, ?, ?, ?)`,
+            [userId, product.id, product.title, product.price, product.img]
+          );
+          return { success: true, message: 'Товар добавлен в избранное' };
+        } catch (error) {
+          return { success: false, error: error.message };
+        }
+      }
+
+      async removeFromFavorites(userId, productId) {
+        await this.initPromise;
+        
+        try {
+          this.db.run(
+            `DELETE FROM favorites WHERE user_id = ? AND product_id = ?`,
+            [userId, productId]
+          );
+          return { success: true, message: 'Товар удален из избранного' };
+        } catch (error) {
+          return { success: false, error: error.message };
+        }
+      }
+    }
+
+   
+    window.dbManager = new DatabaseManager();
+
+    
+    function Search({ searchQuery, onSearchChange, resultsCount, totalCount }) {
+      return (
+        <div className="search-container">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Поиск товаров..."
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+          />
+          {searchQuery && (
+            <div className="search-results-info">
+              Найдено товаров: {resultsCount} из {totalCount}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    
+    function ProductImage({ src, alt, className }) {
+      const [imgError, setImgError] = React.useState(false);
+      const [imgLoaded, setImgLoaded] = React.useState(false);
+
+      const handleError = () => {
+        console.error(`Не удалось загрузить изображение: ${src}`);
+        setImgError(true);
+      };
+
+      const handleLoad = () => {
+        setImgLoaded(true);
+      };
+
+      if (imgError) {
+        return (
+          <div className={className} style={{display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f5f5'}}>
+            <i className="fas fa-couch" style={{fontSize: '48px', color: '#ccc'}}></i>
+            <span style={{marginLeft: '10px', color: '#999'}}>Изображение не найдено</span>
+          </div>
+        );
+      }
+
+      return (
+        <div className={className} style={{position: 'relative'}}>
+          <img 
+            src={src} 
+            alt={alt}
+            onError={handleError}
+            onLoad={handleLoad}
+            style={{ 
+              opacity: imgLoaded ? 1 : 0,
+              transition: 'opacity 0.3s ease'
+            }}
+          />
+          {!imgLoaded && !imgError && (
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: '#f5f5f5'
+            }}>
+              <i className="fas fa-spinner fa-spin" style={{fontSize: '24px', color: '#ccc'}}></i>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function LoginModal({ isOpen, onClose, onSwitchToRegister, onLogin }) {
+      const [username, setUsername] = React.useState('');
+      const [password, setPassword] = React.useState('');
+      const [error, setError] = React.useState('');
+      const [loading, setLoading] = React.useState(false);
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setError('');
+
+        try {
+          const result = await window.dbManager.loginUser(username, password);
+          
+          if (result.success) {
+            localStorage.setItem('currentUser', JSON.stringify(result.user));
+            onLogin(result.user);
+            onClose();
+            setUsername('');
+            setPassword('');
+          } else {
+            setError(result.error);
+          }
+        } catch (error) {
+          setError('Ошибка при входе в систему');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      if (!isOpen) return null;
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="auth-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={onClose}>
+              <i className="fas fa-times"></i>
+            </button>
+            
+            <div className="auth-header">
+              <h2>Вход в аккаунт</h2>
+              <p>Добро пожаловать обратно!</p>
+            </div>
+            
+            <div className="auth-body">
+              {error && <div className="error-message">{error}</div>}
+              
+              <form className="auth-form" onSubmit={handleSubmit}>
+                <input
+                  type="text"
+                  className="auth-input"
+                  placeholder="Имя пользователя"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+                <input
+                  type="password"
+                  className="auth-input"
+                  placeholder="Пароль"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+                <button type="submit" className="auth-btn" disabled={loading}>
+                  {loading ? 'Вход...' : 'Войти'}
+                </button>
+              </form>
+              
+              <div className="auth-switch">
+                Нет аккаунта?{' '}
+                <button 
+                  className="auth-switch-btn"
+                  onClick={onSwitchToRegister}
+                  disabled={loading}
+                >
+                  Зарегистрироваться
+                </button>
+              </div>
+
+              <div className="test-account">
+                <strong>Тестовый аккаунт:</strong><br />
+                Логин: test<br />
+                Пароль: test123
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+   
+    function RegisterModal({ isOpen, onClose, onSwitchToLogin, onRegister }) {
+      const [username, setUsername] = React.useState('');
+      const [email, setEmail] = React.useState('');
+      const [password, setPassword] = React.useState('');
+      const [confirmPassword, setConfirmPassword] = React.useState('');
+      const [error, setError] = React.useState('');
+      const [loading, setLoading] = React.useState(false);
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        
+        if (password !== confirmPassword) {
+          setError('Пароли не совпадают');
+          return;
+        }
+
+        if (password.length < 6) {
+          setError('Пароль должен содержать минимум 6 символов');
+          return;
+        }
+
+        setLoading(true);
+        setError('');
+
+        try {
+          const result = await window.dbManager.registerUser(username, email, password);
+          
+          if (result.success) {
+            const loginResult = await window.dbManager.loginUser(username, password);
+            if (loginResult.success) {
+              localStorage.setItem('currentUser', JSON.stringify(loginResult.user));
+              onRegister(loginResult.user);
+              onClose();
+              setUsername('');
+              setEmail('');
+              setPassword('');
+              setConfirmPassword('');
+            }
+          } else {
+            setError(result.error);
+          }
+        } catch (error) {
+          setError('Ошибка при регистрации');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      if (!isOpen) return null;
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="auth-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={onClose}>
+              <i className="fas fa-times"></i>
+            </button>
+            
+            <div className="auth-header">
+              <h2>Регистрация</h2>
+              <p>Создайте новый аккаунт</p>
+            </div>
+            
+            <div className="auth-body">
+              {error && <div className="error-message">{error}</div>}
+              
+              <form className="auth-form" onSubmit={handleSubmit}>
+                <input
+                  type="text"
+                  className="auth-input"
+                  placeholder="Имя пользователя"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+                <input
+                  type="email"
+                  className="auth-input"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+                <input
+                  type="password"
+                  className="auth-input"
+                  placeholder="Пароль (мин. 6 символов)"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+                <input
+                  type="password"
+                  className="auth-input"
+                  placeholder="Подтвердите пароль"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+                <button type="submit" className="auth-btn" disabled={loading}>
+                  {loading ? 'Регистрация...' : 'Зарегистрироваться'}
+                </button>
+              </form>
+              
+              <div className="auth-switch">
+                Уже есть аккаунт?{' '}
+                <button 
+                  className="auth-switch-btn"
+                  onClick={onSwitchToLogin}
+                  disabled={loading}
+                >
+                  Войти
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    
+    function AboutModal({ isOpen, onClose }) {
+      if (!isOpen) return null;
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="about-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={onClose}>
+              <i className="fas fa-times"></i>
+            </button>
+            
+            <div className="about-header">
+              <h2>О нашей компании</h2>
+              <p>Создаём уют в вашем доме с 2010 года</p>
+            </div>
+            
+            <div className="about-body">
+              <p style={{marginBottom: '20px', fontSize: '16px', lineHeight: '1.6'}}>
+                Мы - команда энтузиастов, которая уже более 10 лет создаёт уют в ваших домах. 
+                Наша миссия - сделать качественные товары для дома доступными каждому.
+              </p>
+              
+              <div className="features-grid">
+                <div className="feature-card">
+                  <div className="feature-icon">
+                    <i className="fas fa-shipping-fast"></i>
+                  </div>
+                  <h3>Бесплатная доставка</h3>
+                  <p>По всему городу в течение 24 часов</p>
+                </div>
+                <div className="feature-card">
+                  <div className="feature-icon">
+                    <i className="fas fa-award"></i>
+                  </div>
+                  <h3>Гарантия качества</h3>
+                  <p>Все товары проходят строгий контроль</p>
+                </div>
+                <div className="feature-card">
+                  <div className="feature-icon">
+                    <i className="fas fa-leaf"></i>
+                  </div>
+                  <h3>Экологичные материалы</h3>
+                  <p>Используем только лучшие материалы</p>
+                </div>
+                <div className="feature-card">
+                  <div className="feature-icon">
+                    <i className="fas fa-shield-alt"></i>
+                  </div>
+                  <h3>Надёжность</h3>
+                  <p>Гарантия качества на все товары</p>
+                </div>
+              </div>
+
+              <div className="stats-grid">
+                <div className="stat-item">
+                  <span className="stat-value">10+</span>
+                  <span className="stat-label">Лет работы</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-value">1000+</span>
+                  <span className="stat-label">Довольных клиентов</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-value">500+</span>
+                  <span className="stat-label">Товаров в каталоге</span>
+                </div>
+              </div>
+
+              <p style={{fontStyle: 'italic', textAlign: 'center', color: '#666', marginTop: '20px'}}>
+                "Мы верим, что каждый заслуживает жить в красивом и уютном доме. 
+                Наша цель - помочь вам создать пространство, в котором вы будете чувствовать себя комфортно."
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    
+    function ContactsModal({ isOpen, onClose }) {
+      if (!isOpen) return null;
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="contacts-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={onClose}>
+              <i className="fas fa-times"></i>
+            </button>
+            
+            <div className="contacts-header">
+              <h2>Наши контакты</h2>
+              <p>Свяжитесь с нами любым удобным способом</p>
+            </div>
+            
+            <div className="contacts-body">
+              <div className="contact-info">
+                <div className="contact-card">
+                  <div className="contact-icon">
+                    <i className="fas fa-phone"></i>
+                  </div>
+                  <h3>Телефон</h3>
+                  <p>+7 (999) 123-45-67</p>
+                </div>
+                <div className="contact-card">
+                  <div className="contact-icon">
+                    <i className="fas fa-envelope"></i>
+                  </div>
+                  <h3>Email</h3>
+                  <p>info@housestaff.ru</p>
+                </div>
+                <div className="contact-card">
+                  <div className="contact-icon">
+                    <i className="fas fa-map-marker-alt"></i>
+                  </div>
+                  <h3>Адрес</h3>
+                  <p>г. Москва, ул. Примерная, д. 123</p>
+                </div>
+                <div className="contact-card">
+                  <div className="contact-icon">
+                    <i className="fas fa-clock"></i>
+                  </div>
+                  <h3>Время работы</h3>
+                  <p>Пн-Пт: 9:00-21:00</p>
+                  <p>Сб-Вс: 10:00-20:00</p>
+                </div>
+              </div>
+              
+              <div style={{textAlign: 'center', marginTop: '30px', padding: '20px', background: '#f8f9fa', borderRadius: '8px'}}>
+                <h3>Как нас найти</h3>
+                <p style={{marginTop: '10px', color: '#666'}}>
+                  Наш магазин находится в центре Москвы, рядом со станцией метро "Примерная". 
+                  Вы можете легко добраться до нас на общественном транспорте или автомобиле.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    
+    function CabinetModal({ isOpen, onClose, cartItems, favorites, onRemoveFavorite, currentUser }) {
+      const [activeSection, setActiveSection] = React.useState('main');
+      
+      if (!isOpen) return null;
+
+      const totalCartItems = cartItems.reduce((total, item) => total + item.quantity, 0);
+
+      const handleClose = () => {
+        setActiveSection('main');
+        onClose();
+      };
+
+      const renderMainScreen = () => (
+        <>
+          <div className="cabinet-header">
+            <div className="user-avatar">
+              {currentUser?.username?.charAt(0).toUpperCase() || 'U'}
+            </div>
+            <div className="user-name">{currentUser?.username || 'Пользователь'}</div>
+            <div className="user-email">{currentUser?.email || 'user@example.com'}</div>
+          </div>
+
+          <div className="cabinet-body">
+            <div className="cabinet-stats">
+              <div className="stat-card">
+                <span className="stat-number">{totalCartItems}</span>
+                <span className="stat-label">В корзине</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-number">{favorites.length}</span>
+                <span className="stat-label">Избранное</span>
+              </div>
+            </div>
+
+            <div className="cabinet-actions">
+              <button 
+                className="cabinet-btn secondary"
+                onClick={() => setActiveSection('favorites')}
+              >
+                <i className="fas fa-heart"></i> Избранное
+              </button>
+              <button 
+                className="cabinet-btn primary"
+                onClick={() => setActiveSection('cart')}
+              >
+                <i className="fas fa-shopping-cart"></i> Корзина
+              </button>
+              <button 
+                className="cabinet-btn secondary"
+                onClick={() => setActiveSection('settings')}
+              >
+                <i className="fas fa-cog"></i> Настройки
+              </button>
+            </div>
+          </div>
+        </>
+      );
+
+      const renderFavoritesSection = () => (
+        <div className="cabinet-section">
+          <button className="cabinet-back-btn" onClick={() => setActiveSection('main')}>
+            <i className="fas fa-arrow-left"></i> Назад в кабинет
+          </button>
+          <h3>Избранное</h3>
+          
+          {favorites.length === 0 ? (
+            <div className="empty-section">
+              <i className="fas fa-heart"></i>
+              <p>В избранном пока нет товаров</p>
+              <p style={{fontSize: '14px', color: '#999', marginTop: '10px'}}>
+                Добавляйте товары в избранное, чтобы не потерять их!
+              </p>
+            </div>
+          ) : (
+            <div className="favorites-list">
+              {favorites.map((item, index) => (
+                <div key={index} className="cabinet-item">
+                  <div className="cabinet-item-info">
+                    <div className="cabinet-item-title">{item.title}</div>
+                  </div>
+                  <div className="cabinet-item-price">${item.price}</div>
+                  <button 
+                    className="remove-favorite"
+                    onClick={() => onRemoveFavorite(item.product_id)}
+                  >
+                    <i className="fas fa-times"></i> Удалить
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+
+      const renderCartSection = () => (
+        <div className="cabinet-section">
+          <button className="cabinet-back-btn" onClick={() => setActiveSection('main')}>
+            <i className="fas fa-arrow-left"></i> Назад в кабинет
+          </button>
+          <h3>Корзина</h3>
+          
+          {cartItems.length === 0 ? (
+            <div className="empty-section">
+              <i className="fas fa-shopping-cart"></i>
+              <p>Ваша корзина пуста</p>
+              <p style={{fontSize: '14px', color: '#999', marginTop: '10px'}}>
+                Добавьте товары в корзину для оформления заказа
+              </p>
+            </div>
+          ) : (
+            <div className="cart-list">
+              {cartItems.map((item, index) => (
+                <div key={index} className="cabinet-item">
+                  <div className="cabinet-item-info">
+                    <div className="cabinet-item-title">{item.title}</div>
+                    <div className="cabinet-item-date">Количество: {item.quantity}</div>
+                  </div>
+                  <div className="cabinet-item-price">${item.price}</div>
+                </div>
+              ))}
+              <div style={{marginTop: '20px', padding: '15px', background: '#f8f9fa', borderRadius: '8px', textAlign: 'center'}}>
+                <strong>Общая сумма: ${cartItems.reduce((total, item) => total + parseFloat(item.price) * item.quantity, 0).toFixed(2)}</strong>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+
+      const renderSettingsSection = () => (
+        <div className="cabinet-section">
+          <button className="cabinet-back-btn" onClick={() => setActiveSection('main')}>
+            <i className="fas fa-arrow-left"></i> Назад в кабинет
+          </button>
+          <h3>Настройки профиля</h3>
+          
+          <div style={{marginTop: '20px'}}>
+            <div style={{marginBottom: '15px'}}>
+              <label style={{display: 'block', marginBottom: '5px', fontWeight: '500'}}>Имя пользователя</label>
+              <input type="text" value={currentUser?.username || 'Пользователь'} style={{width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '6px'}} />
+            </div>
+            <div style={{marginBottom: '15px'}}>
+              <label style={{display: 'block', marginBottom: '5px', fontWeight: '500'}}>Email</label>
+              <input type="email" value={currentUser?.email || 'user@example.com'} style={{width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '6px'}} />
+            </div>
+            <div style={{marginBottom: '15px'}}>
+              <label style={{display: 'block', marginBottom: '5px', fontWeight: '500'}}>Телефон</label>
+              <input type="tel" placeholder="+7 (999) 123-45-67" style={{width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '6px'}} />
+            </div>
+            <button className="cabinet-btn primary" style={{width: '100%'}}>
+              <i className="fas fa-save"></i> Сохранить изменения
+            </button>
+          </div>
+        </div>
+      );
+
+      return (
+        <div className="modal-overlay" onClick={handleClose}>
+          <div className="cabinet-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={handleClose}>
+              <i className="fas fa-times"></i>
+            </button>
+            
+            {activeSection === 'main' && renderMainScreen()}
+            {activeSection === 'favorites' && renderFavoritesSection()}
+            {activeSection === 'cart' && renderCartSection()}
+            {activeSection === 'settings' && renderSettingsSection()}
+          </div>
+        </div>
+      );
+    }
+
+    
+    function Header({ 
+      cartItems, 
+      onRemoveFromCart, 
+      onClearCart, 
+      searchQuery, 
+      onSearchChange, 
+      resultsCount, 
+      totalCount, 
+      favorites, 
+      onRemoveFavorite,
+      currentUser,
+      onLogin,
+      onLogout
+    }) {
+      const [cartOpen, setCartOpen] = React.useState(false);
+      const [contactsOpen, setContactsOpen] = React.useState(false);
+      const [aboutOpen, setAboutOpen] = React.useState(false);
+      const [cabinetOpen, setCabinetOpen] = React.useState(false);
+      const [loginOpen, setLoginOpen] = React.useState(false);
+      const [registerOpen, setRegisterOpen] = React.useState(false);
+      
+      const handleCartClick = () => {
+        setCartOpen(!cartOpen);
+        setContactsOpen(false);
+        setAboutOpen(false);
+        setCabinetOpen(false);
+      };
+
+      const handleContactsClick = () => {
+        setContactsOpen(!contactsOpen);
+        setCartOpen(false);
+        setAboutOpen(false);
+        setCabinetOpen(false);
+      };
+
+      const handleAboutClick = () => {
+        setAboutOpen(!aboutOpen);
+        setCartOpen(false);
+        setContactsOpen(false);
+        setCabinetOpen(false);
+      };
+
+      const handleCabinetClick = () => {
+        if (!currentUser) {
+          setLoginOpen(true);
+          return;
+        }
+        setCabinetOpen(!cabinetOpen);
+        setCartOpen(false);
+        setContactsOpen(false);
+        setAboutOpen(false);
+      };
+
+      const handleLoginSuccess = () => {
+        setLoginOpen(false);
+      };
+
+      const handleRegisterSuccess = () => {
+        setRegisterOpen(false);
+      };
+
+      const handleLogout = () => {
+        onLogout();
+        setCabinetOpen(false);
+      };
+
+      const scrollToProducts = () => {
+        const productsSection = document.querySelector('main');
+        if (productsSection) {
+          productsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      };
+
+      const totalPrice = cartItems.reduce((total, item) => total + parseFloat(item.price) * item.quantity, 0);
+      const totalItems = cartItems.reduce((total, item) => total + item.quantity, 0);
+
+      return (
+        <header>
+          <div className="wrapper">
+            <span className='logo'>HOUSE STAFF</span>
+            <ul className='nav'>
+              <li onClick={handleAboutClick}>Про нас</li>
+              <li onClick={handleContactsClick}>Контакты</li>
+              <li onClick={handleCabinetClick}>
+                {currentUser ? currentUser.username : 'Кабинет'}
+              </li>
+              {currentUser && (
+                <li onClick={handleLogout} style={{color: '#ca5252'}}>Выйти</li>
+              )}
+            </ul>
+            
+            <div className="header-right">
+              {}
+              <div className="cart-icon-wrapper">
+                <i 
+                  className="fas fa-shopping-cart shop-cart-button"
+                  onClick={handleCartClick}
+                ></i>
+                {totalItems > 0 && (
+                  <span className="cart-count">{totalItems}</span>
+                )}
+                
+                {}
+                {cartOpen && (
+                  <div className="shop-cart">
+                    <h3>Корзина покупок</h3>
+                    
+                    {cartItems.length === 0 ? (
+                      <div className="empty-cart">
+                        <p>Корзина пуста</p>
+                      </div>
+                    ) : (
+                      <div className="cart-items">
+                        {cartItems.map((item, index) => (
+                          <div key={index} className="cart-item">
+                            <div className="cart-item-info">
+                              <span className="cart-item-title">{item.title}</span>
+                              <span className="cart-item-price">${item.price} x {item.quantity}</span>
+                            </div>
+                            <button 
+                              className="remove-item"
+                              onClick={() => onRemoveFromCart(item.id)}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                        <div className="cart-total">
+                          <strong>Итого: ${totalPrice.toFixed(2)}</strong>
+                        </div>
+                        <button 
+                          className="clear-cart"
+                          onClick={onClearCart}
+                        >
+                          Очистить корзину
+                        </button>
+                      </div>
+                    )}
+                    
+                    <button 
+                      className="close-cart"
+                      onClick={() => setCartOpen(false)}
+                    >
+                      Закрыть
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {}
+          <Search 
+            searchQuery={searchQuery}
+            onSearchChange={onSearchChange}
+            resultsCount={resultsCount}
+            totalCount={totalCount}
+          />
+
+          {currentUser && (
+            <div className="user-welcome">
+              Добро пожаловать, {currentUser.username}!
+            </div>
+          )}
+          
+          <div className='presentation'>
+            <div className='presentation-content'>
+              <h1>Создайте свой уютный дом</h1>
+              <p>Мебель премиум-класса по доступным ценам</p>
+              <button className='presentation-btn' onClick={scrollToProducts}>
+                Смотреть каталог
+              </button>
+            </div>
+          </div>
+
+          {}
+          <AboutModal 
+            isOpen={aboutOpen}
+            onClose={() => setAboutOpen(false)}
+          />
+
+          {}
+          <ContactsModal 
+            isOpen={contactsOpen}
+            onClose={() => setContactsOpen(false)}
+          />
+
+          {}
+          <CabinetModal 
+            isOpen={cabinetOpen}
+            onClose={() => setCabinetOpen(false)}
+            cartItems={cartItems}
+            favorites={favorites}
+            onRemoveFavorite={onRemoveFavorite}
+            currentUser={currentUser}
+          />
+
+          {}
+          <LoginModal 
+            isOpen={loginOpen}
+            onClose={() => setLoginOpen(false)}
+            onSwitchToRegister={() => {
+              setLoginOpen(false);
+              setRegisterOpen(true);
+            }}
+            onLogin={(user) => {
+              onLogin(user);
+              handleLoginSuccess();
+            }}
+          />
+
+          <RegisterModal 
+            isOpen={registerOpen}
+            onClose={() => setRegisterOpen(false)}
+            onSwitchToLogin={() => {
+              setRegisterOpen(false);
+              setLoginOpen(true);
+            }}
+            onRegister={(user) => {
+              onLogin(user);
+              handleRegisterSuccess();
+            }}
+          />
+        </header>
+      );
+    }
+
+   
+    function Footer() {
+      return (
+        <footer>
+          <p>HOUSE STAFF - Магазин качественной мебели</p>
+          <p>Все права защищены © {new Date().getFullYear()}</p>
+        </footer>
+      );
+    }
+
+    
+    function Categories({ categories, currentCategory, onSelectCategory }) {
+      return (
+        <div className="categories">
+          <button 
+            className={currentCategory === 'all' ? 'category-btn active' : 'category-btn'}
+            onClick={() => onSelectCategory('all')}
+          >
+            Все товары
+          </button>
+          {categories.map(category => (
+            <button 
+              key={category}
+              className={currentCategory === category ? 'category-btn active' : 'category-btn'}
+              onClick={() => onSelectCategory(category)}
+            >
+              {getCategoryName(category)}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    
+    function ProductModal({ product, isOpen, onClose, onAddToCart, onToggleFavorite, favorites }) {
+      if (!isOpen || !product) return null;
+
+      const isFavorite = favorites.some(item => item.product_id === product.id);
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={onClose}>
+              <i className="fas fa-times"></i>
+            </button>
+            
+            <div className="modal-body">
+              <div className="modal-image">
+                <ProductImage 
+                  src={product.img} 
+                  alt={product.title}
+                  className="product-image"
+                />
+              </div>
+              
+              <div className="modal-info">
+                <h2>{product.title}</h2>
+                <p className="modal-category">Категория: {getCategoryName(product.category)}</p>
+                <p className="modal-description">{product.desc}</p>
+                
+                <div className="modal-features">
+                  <h3>Характеристики:</h3>
+                  <ul>
+                    <li>Высокое качество материалов</li>
+                    <li>Прочная конструкция</li>
+                    <li>Легкая сборка</li>
+                    <li>Экологически чистые материалы</li>
+                  </ul>
+                </div>
+                
+                <div className="modal-actions">
+                  <button 
+                    className={`favorite-btn ${isFavorite ? 'active' : ''}`}
+                    onClick={() => onToggleFavorite(product)}
+                  >
+                    <i className="fas fa-heart"></i>
+                    {isFavorite ? ' В избранном' : ' В избранное'}
+                  </button>
+                  
+                  <div className="modal-price">
+                    <span className="price">₽{product.price}</span>
+                    <button 
+                      className="modal-add-to-cart"
+                      onClick={() => {
+                        onAddToCart(product);
+                        onClose();
+                      }}
+                    >
+                      <i className="fas fa-shopping-cart"></i>
+                      Добавить в корзину
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+   
+    function getCategoryName(category) {
+      const categoryNames = {
+        'chairs': 'Стулья',
+        'tables': 'Столы',
+        'sofas': 'Диваны',
+        'wardrobes': 'Шкафы',
+        'beds': 'Кровати',
+        'nightstands': 'Тумбочки'
+      };
+      return categoryNames[category] || category;
+    }
+
+    
+    class App extends React.Component {
+      constructor(props) {
+        super(props);
+        this.state = {
+          items: [
+            {
+              id: 1,
+              title: 'Стул серый',
+              img: "https://images.unsplash.com/photo-1503602642458-232111445657?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80",
+              desc: 'Современный серый стул для гостиной. Эргономичный дизайн обеспечивает комфортную посадку. Идеально подходит для столовой, гостиной или офиса. Выполнен из высококачественных материалов.',
+              category: 'chairs',
+              price: '49.99'
+            },
+            {
+              id: 2,
+              title: 'Стол деревянный',
+              img: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80',
+              desc: 'Деревянный стол для столовой из натурального массива дерева. Прочная конструкция выдерживает значительные нагрузки. Подходит для семейных обедов и приема гостей.',
+              category: 'tables',
+              price: '99.99'
+            },
+            {
+              id: 3,
+              title: 'Диван угловой',
+              img: "https://images.unsplash.com/photo-1540574163026-643ea20ade25?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+              desc: 'Угловой диван для гостиной с мягкими подушками и прочным каркасом. Вместительный и комфортный, идеально подходит для отдыха и просмотра телевизора.',
+              category: 'sofas',
+              price: '299.99'
+            },
+            {
+              id: 4,
+              title: 'Шкаф двухдверный',
+              img: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1364&q=80",
+              desc: 'Вместительный шкаф для одежды с двумя дверями. Внутреннее пространство организовано с учетом всех потребностей хранения одежды и аксессуаров.',
+              category: 'wardrobes',
+              price: '199.99'
+            },
+            {
+              id: 5,
+              title: 'Кровать двуспальная',
+              img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+              desc: 'Двуспальная кровать с ортопедическим матрасом. Стильный дизайн и высокий комфорт для здорового сна. Каркас из натурального дерева.',
+              category: 'beds',
+              price: '399.99'
+            },
+            {
+              id: 6,
+              title: 'Тумбочка прикроватная',
+              img: "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1364&q=80",
+              desc: 'Тумбочка для спальни с выдвижным ящиком. Удобное решение для хранения мелочей у кровати. Компактный размер и функциональность.',
+              category: 'nightstands',
+              price: '59.99'
+            },
+            {
+              id: 7,
+              title: 'Стул офисный',
+              img: "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80",
+              desc: 'Офисный стул с регулировкой высоты и поддержкой спины. Идеален для длительной работы за компьютером. Сетчатая спинка обеспечивает вентиляцию.',
+              category: 'chairs',
+              price: '79.99'
+            },
+            {
+              id: 8,
+              title: 'Стол кофейный',
+              img: "https://images.unsplash.com/photo-1533090368676-1fd25485db88?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1769&q=80",
+              desc: 'Кофейный столик для гостиной с полкой для хранения. Элегантный дизайн и практичность в одном решении. Подходит для журналов и пультов.',
+              category: 'tables',
+              price: '69.99'
+            },
+            {
+              id: 9,
+              title: 'Диван компактный',
+              img: "https://images.unsplash.com/photo-1540574163026-643ea20ade25?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+              desc: 'Компактный диван для небольших помещений. Несмотря на небольшие размеры, обеспечивает комфортный отдых. Современный дизайн.',
+              category: 'sofas',
+              price: '199.99'
+            },
+            {
+              id: 10,
+              title: 'Шкаф трёхдверный',
+              img: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1364&q=80",
+              desc: 'Просторный трёхдверный шкаф с зеркалом. Идеальное решение для хранения одежды и аксессуаров. Вместительные полки и ящики.',
+              category: 'wardrobes',
+              price: '249.99'
+            },
+            {
+              id: 11,
+              title: 'Кровать односпальная',
+              img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+              desc: 'Односпальная кровать с ортопедическим основанием. Компактный размер идеален для небольших спален. Прочная конструкция.',
+              category: 'beds',
+              price: '199.99'
+            },
+            {
+              id: 12,
+              title: 'Тумбочка с полками',
+              img: "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1364&q=80",
+              desc: 'Тумбочка с открытыми полками для книг и декора. Функциональный дизайн и удобство использования. Подходит для гостиной или спальни.',
+              category: 'nightstands',
+              price: '79.99'
+            },
+            {
+              id: 13,
+              title: 'Стул кухонный',
+              img: "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80",
+              desc: 'Кухонный стул с мягким сиденьем. Удобный и практичный для ежедневного использования. Легко чистится и ухаживается.',
+              category: 'chairs',
+              price: '59.99'
+            },
+            {
+              id: 14,
+              title: 'Стол письменный',
+              img: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80",
+              desc: 'Письменный стол с ящиками для хранения. Идеален для работы или учебы дома. Просторная столешница и функциональные ящики.',
+              category: 'tables',
+              price: '129.99'
+            },
+            {
+              id: 15,
+              title: 'Диван прямой',
+              img: "https://images.unsplash.com/photo-1540574163026-643ea20ade25?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+              desc: 'Прямой диван для гостиной с мягкими подушками. Классический дизайн и комфорт для всей семьи. Подходит для любого интерьера.',
+              category: 'sofas',
+              price: '249.99'
+            },
+            {
+              id: 16,
+              title: 'Шкаф-купе',
+              img: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1364&q=80",
+              desc: 'Вместительный шкаф-купе с раздвижными дверями. Экономит пространство в комнате. Внутренняя организация под любые потребности.',
+              category: 'wardrobes',
+              price: '299.99'
+            },
+            {
+              id: 17,
+              title: 'Кровать детская',
+              img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+              desc: 'Детская кровать с бортиками для безопасности. Яркий дизайн и прочная конструкция. Подходит для детей от 3 лет.',
+              category: 'beds',
+              price: '149.99'
+            },
+            {
+              id: 18,
+              title: 'Тумбочка прикроватная с ящиком',
+              img: "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1364&q=80",
+              desc: 'Тумбочка с выдвижным ящиком для хранения мелочей. Компактный размер и функциональность. Идеальна для спальни.',
+              category: 'nightstands',
+              price: '69.99'
+            }
+          ],
+          cartItems: [],
+          favorites: [],
+          currentCategory: 'all',
+          selectedProduct: null,
+          isModalOpen: false,
+          searchQuery: '',
+          currentUser: null
+        };
+      }
+
+      async componentDidMount() {
+        await window.dbManager.initPromise;
+        
+        const savedUser = localStorage.getItem('currentUser');
+        if (savedUser) {
+          try {
+            const user = JSON.parse(savedUser);
+            this.setState({ currentUser: user });
+            await this.loadUserData(user.id);
+          } catch (error) {
+            console.error('Error parsing saved user:', error);
+            localStorage.removeItem('currentUser');
+          }
+        }
+      }
+
+      loadUserData = async (userId) => {
+        try {
+          console.log('🔄 Загрузка данных пользователя...');
+          const [cartItems, favorites] = await Promise.all([
+            window.dbManager.getCartItems(userId),
+            window.dbManager.getFavorites(userId)
+          ]);
+
+          this.setState({
+            cartItems: cartItems,
+            favorites: favorites
+          });
+          console.log('✅ Данные пользователя загружены');
+        } catch (error) {
+          console.error('❌ Ошибка загрузки данных пользователя:', error);
+        }
+      };
+
+      handleLogin = (user) => {
+        console.log('✅ Пользователь вошел:', user.username);
+        this.setState({ currentUser: user });
+        this.loadUserData(user.id);
+      };
+
+      handleLogout = () => {
+        console.log('🚪 Пользователь вышел');
+        localStorage.removeItem('currentUser');
+        this.setState({
+          currentUser: null,
+          cartItems: [],
+          favorites: []
+        });
+      };
+
+      addToCart = async (product) => {
+        if (!this.state.currentUser) {
+          alert('Пожалуйста, войдите в систему чтобы добавить товар в корзину');
+          return;
+        }
+
+        try {
+          const result = await window.dbManager.addToCart(this.state.currentUser.id, product);
+          if (result.success) {
+            console.log('✅ Товар добавлен в корзину');
+            this.loadUserData(this.state.currentUser.id);
+          } else {
+            alert(result.error);
+          }
+        } catch (error) {
+          console.error('❌ Ошибка добавления в корзину:', error);
+          alert('Ошибка при добавлении товара в корзину');
+        }
+      };
+
+      removeFromCart = async (itemId) => {
+        try {
+          const result = await window.dbManager.removeFromCart(this.state.currentUser.id, itemId);
+          if (result.success) {
+            console.log('✅ Товар удален из корзины');
+            this.loadUserData(this.state.currentUser.id);
+          } else {
+            alert(result.error);
+          }
+        } catch (error) {
+          console.error('❌ Ошибка удаления из корзины:', error);
+          alert('Ошибка при удалении товара из корзины');
+        }
+      };
+
+      clearCart = async () => {
+        try {
+          const result = await window.dbManager.clearCart(this.state.currentUser.id);
+          if (result.success) {
+            console.log('✅ Корзина очищена');
+            this.loadUserData(this.state.currentUser.id);
+          } else {
+            alert(result.error);
+          }
+        } catch (error) {
+          console.error('❌ Ошибка очистки корзины:', error);
+          alert('Ошибка при очистке корзины');
+        }
+      };
+
+      toggleFavorite = async (product) => {
+        if (!this.state.currentUser) {
+          alert('Пожалуйста, войдите в систему чтобы добавить товар в избранное');
+          return;
+        }
+
+        try {
+          const isFavorite = this.state.favorites.some(fav => fav.product_id === product.id);
+          
+          if (isFavorite) {
+            const result = await window.dbManager.removeFromFavorites(this.state.currentUser.id, product.id);
+            if (result.success) {
+              console.log('✅ Товар удален из избранного');
+              this.loadUserData(this.state.currentUser.id);
+            } else {
+              alert(result.error);
+            }
+          } else {
+            const result = await window.dbManager.addToFavorites(this.state.currentUser.id, product);
+            if (result.success) {
+              console.log('✅ Товар добавлен в избранное');
+              this.loadUserData(this.state.currentUser.id);
+            } else {
+              alert(result.error);
+            }
+          }
+        } catch (error) {
+          console.error('❌ Ошибка изменения избранного:', error);
+          alert('Ошибка при изменении избранного');
+        }
+      };
+
+      removeFavorite = async (productId) => {
+        try {
+          const result = await window.dbManager.removeFromFavorites(this.state.currentUser.id, productId);
+          if (result.success) {
+            console.log('✅ Товар удален из избранного');
+            this.loadUserData(this.state.currentUser.id);
+          } else {
+            alert(result.error);
+          }
+        } catch (error) {
+          console.error('❌ Ошибка удаления из избранного:', error);
+          alert('Ошибка при удалении товара из избранного');
+        }
+      };
+
+      selectCategory = (category) => {
+        this.setState({ currentCategory: category });
+      };
+
+      handleSearchChange = (query) => {
+        this.setState({ searchQuery: query });
+      };
+
+      openProductModal = (product) => {
+        this.setState({
+          selectedProduct: product,
+          isModalOpen: true
+        });
+      };
+
+      closeProductModal = () => {
+        this.setState({
+          selectedProduct: null,
+          isModalOpen: false
+        });
+      };
+
+      getFilteredItems = () => {
+        let filtered = this.state.items;
+
+        if (this.state.currentCategory !== 'all') {
+          filtered = filtered.filter(item => item.category === this.state.currentCategory);
+        }
+
+        if (this.state.searchQuery) {
+          const query = this.state.searchQuery.toLowerCase();
+          filtered = filtered.filter(item => 
+            item.title.toLowerCase().includes(query) || 
+            item.desc.toLowerCase().includes(query) ||
+            getCategoryName(item.category).toLowerCase().includes(query)
+          );
+        }
+
+        return filtered;
+      };
+
+      getCategories = () => {
+        const categories = [...new Set(this.state.items.map(item => item.category))];
+        return categories;
+      };
+      
+      render() {
+        const filteredItems = this.getFilteredItems();
+        const categories = this.getCategories();
+
+        return (
+          <div className='wrapper'>
+            <Header 
+              cartItems={this.state.cartItems}
+              onRemoveFromCart={this.removeFromCart}
+              onClearCart={this.clearCart}
+              searchQuery={this.state.searchQuery}
+              onSearchChange={this.handleSearchChange}
+              resultsCount={filteredItems.length}
+              totalCount={this.state.items.length}
+              favorites={this.state.favorites}
+              onRemoveFavorite={this.removeFavorite}
+              currentUser={this.state.currentUser}
+              onLogin={this.handleLogin}
+              onLogout={this.handleLogout}
+            />
+            
+            <Categories 
+              categories={categories}
+              currentCategory={this.state.currentCategory}
+              onSelectCategory={this.selectCategory}
+            />
+            
+            <main>
+              {filteredItems.length === 0 ? (
+                <div className="no-products">
+                  <p>
+                    {this.state.searchQuery 
+                      ? `По запросу "${this.state.searchQuery}" ничего не найдено` 
+                      : 'Товары в этой категории отсутствуют'
+                    }
+                  </p>
+                </div>
+              ) : (
+                filteredItems.map(el => (
+                  <div key={el.id} className="product-item" onClick={() => this.openProductModal(el)}>
+                    <button 
+                      className={`favorite-btn ${this.state.favorites.some(item => item.product_id === el.id) ? 'active' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        this.toggleFavorite(el);
+                      }}
+                    >
+                      <i className="fas fa-heart"></i>
+                    </button>
+
+                    <button 
+                      className="add-to-cart-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        this.addToCart(el);
+                      }}
+                    >
+                      +
+                    </button>
+                    
+                    <ProductImage 
+                      src={el.img} 
+                      alt={el.title}
+                      className="product-image"
+                    />
+                    <h2>{el.title}</h2>
+                    <p>{el.desc.substring(0, 60)}...</p>
+                    <p className="product-price">Цена: ₽{el.price}</p>
+                  </div>
+                ))
+              )}
+            </main>
+
+            <ProductModal 
+              product={this.state.selectedProduct}
+              isOpen={this.state.isModalOpen}
+              onClose={this.closeProductModal}
+              onAddToCart={this.addToCart}
+              onToggleFavorite={this.toggleFavorite}
+              favorites={this.state.favorites}
+            />
+            
+            <Footer />
+          </div>
+        );
+      }
+    }
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
